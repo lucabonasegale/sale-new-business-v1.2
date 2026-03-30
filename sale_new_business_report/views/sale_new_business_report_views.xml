@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── Vista lista ──────────────────────────────────────────────── -->
+    <record id="view_sale_new_business_report_list" model="ir.ui.view">
+        <field name="name">sale.new.business.report.list</field>
+        <field name="model">sale.new.business.report</field>
+        <field name="arch" type="xml">
+            <tree string="New Business Report" create="false" edit="false" delete="false">
+                <field name="new_business_year"  string="Anno"/>
+                <field name="new_business_month" string="Mese"/>
+                <field name="reference_date"     string="Data rif."/>
+                <field name="order_name"         string="Ordine"/>
+                <field name="order_date"         string="Data ordine"/>
+                <field name="salesperson_id"     string="Venditore"/>
+                <field name="partner_id"         string="Cliente"/>
+                <field name="product_id"         string="Prodotto"/>
+                <field name="product_type"       string="Tipo"/>
+                <field name="business_unit"      string="Business Unit"/>
+                <field name="amount_new_business" string="Valore NB (€)"
+                       sum="Totale"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ── Vista pivot (comoda per analisi per venditore/anno) ──────── -->
+    <record id="view_sale_new_business_report_pivot" model="ir.ui.view">
+        <field name="name">sale.new.business.report.pivot</field>
+        <field name="model">sale.new.business.report</field>
+        <field name="arch" type="xml">
+            <pivot string="New Business" disable_linking="false">
+                <field name="new_business_year"  type="row"/>
+                <field name="salesperson_id"     type="row"/>
+                <field name="product_type"       type="col"/>
+                <field name="amount_new_business" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ── Filtri di ricerca ────────────────────────────────────────── -->
+    <record id="view_sale_new_business_report_search" model="ir.ui.view">
+        <field name="name">sale.new.business.report.search</field>
+        <field name="model">sale.new.business.report</field>
+        <field name="arch" type="xml">
+            <search string="Cerca New Business">
+                <field name="salesperson_id" string="Venditore"/>
+                <field name="partner_id"     string="Cliente"/>
+                <field name="product_type"   string="Tipo prodotto"/>
+                <separator/>
+                <!-- Filtri rapidi per anno -->
+                <filter string="Anno corrente" name="current_year"
+                        domain="[('new_business_year', '=', context_today().year)]"/>
+                <filter string="Anno precedente" name="last_year"
+                        domain="[('new_business_year', '=', context_today().year - 1)]"/>
+                <separator/>
+                <!-- Filtri per tipologia -->
+                <filter string="Canone / Corpo"   name="canone"
+                        domain="[('product_type', '=', 'canone')]"/>
+                <filter string="Attivazione"      name="attivazione"
+                        domain="[('product_type', '=', 'attivazione')]"/>
+                <filter string="Pacchetti Ore DI" name="ore_di"
+                        domain="[('product_type', '=', 'ore_di')]"/>
+                <filter string="Pacchetti Ore Cat" name="ore_cat"
+                        domain="[('product_type', '=', 'ore_cat')]"/>
+                <separator/>
+                <!-- Raggruppa per -->
+                <group expand="0" string="Raggruppa per">
+                    <filter string="Anno"         name="group_year"
+                            context="{'group_by': 'new_business_year'}"/>
+                    <filter string="Mese"         name="group_month"
+                            context="{'group_by': 'new_business_month'}"/>
+                    <filter string="Venditore"    name="group_salesperson"
+                            context="{'group_by': 'salesperson_id'}"/>
+                    <filter string="Tipo"         name="group_type"
+                            context="{'group_by': 'product_type'}"/>
+                    <filter string="Business Unit" name="group_bu"
+                            context="{'group_by': 'business_unit'}"/>
+                    <filter string="Cliente"      name="group_partner"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Voce di menu ─────────────────────────────────────────────── -->
+    <record id="action_sale_new_business_report" model="ir.actions.act_window">
+        <field name="name">New Business Report</field>
+        <field name="res_model">sale.new.business.report</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="context">{
+            'search_default_current_year': 1
+        }</field>
+    </record>
+
+    <menuitem id="menu_sale_new_business_report"
+              name="New Business"
+              parent="sale.sale_order_menu_root"
+              action="action_sale_new_business_report"
+              sequence="25"
+              groups="sales_team.group_sale_manager"/>
+
+</odoo>
